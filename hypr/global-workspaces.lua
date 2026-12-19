@@ -9,6 +9,35 @@ end
 
 local paths = require("default.hypr.paths")
 
+-- This file patches Omarchy's internals, so it only runs on the Omarchy version
+-- it was switched on for (bin/per-monitor-workspaces writes the stamp). After
+-- an update Omarchy stays per-monitor until the user approves the new version
+-- with `per-monitor-workspaces approve`, or switches off and on again.
+local function omarchy_version()
+  local pipe = io.popen("omarchy-version 2>/dev/null")
+  if not pipe then
+    return nil
+  end
+  local version = (pipe:read("*a") or ""):gsub("%s+$", "")
+  pipe:close()
+  return version ~= "" and version or nil
+end
+
+local function approved()
+  local file = io.open(paths.state_home .. "/omarchy/per-monitor-workspaces.version", "r")
+  if not file then
+    return false
+  end
+  local stamp = (file:read("*a") or ""):gsub("%s+$", "")
+  file:close()
+  return stamp == omarchy_version()
+end
+
+if not approved() then
+  hl.exec_cmd(o.notify("Global workspaces are paused: Omarchy was updated. Run per-monitor-workspaces approve to resume."))
+  return
+end
+
 local SLOTS = workspaces.slots
 
 local BLOCKS_DIR = paths.state_home .. "/omarchy/monitors"

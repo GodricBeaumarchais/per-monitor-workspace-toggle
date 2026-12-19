@@ -58,6 +58,16 @@ Omarchy's menu only reads its own defaults and `~/.config/omarchy/extensions/oma
 
 A switch that renumbers workspaces restarts the Omarchy shell, because Quickshell keeps listing the old numbers in the bar until it restarts.
 
+## After an Omarchy update
+
+Global mode patches Omarchy's internals, so it records the Omarchy version it was switched on for. After an update the plugin stays inactive: Omarchy runs per-monitor, a notification says so, and the bar shows the per-monitor icon. Once you have checked that global mode still works on the new version, resume it with:
+
+```bash
+~/.config/omarchy/plugins/feature-ninja.per-monitor-workspaces/bin/per-monitor-workspaces approve
+```
+
+Switching to per-monitor and back to global approves the new version too. `status` prints `on`, `off` or `stale` (global set, waiting for approval).
+
 ## Caveats
 
 - While off, a key you bind in `~/.config/hypr/bindings.lua` stays yours, and the plugin leaves it alone. It finds those keys by reading the quoted strings of that file, so a key built in code (a loop, a variable) is not seen and gets the plugin's binding.
